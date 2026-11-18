@@ -1,0 +1,91 @@
+:root {
+  --fondo: #f0fdf4;
+  --superficie: #ffffff;
+  --borde: #bbf7d0;
+  --texto: #14532d;
+  --texto-suave: #4d7c5f;
+  --primario: #16a34a;
+  --primario-oscuro: #15803d;
+  --peligro: #dc2626;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.app__header h1 { margin: 0; font-size: 1.5rem; }
+.app__subtitulo { margin: 4px 0 0; color: var(--texto-suave); font-size: .9rem; }
+
+.visor {
+  position: relative;
+  background: #dcfce7;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+}
+
+.visor video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.visor__estado {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: .85rem;
+  background: rgba(255, 255, 255, .88);
+  color: var(--texto);
+}
+
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  padding: 16px;
+}
+.tarjeta h2 { margin: 0 0 8px; font-size: 1.05rem; }
+.tarjeta p, .tarjeta li { line-height: 1.45; font-size: .92rem; }
+.tarjeta--permiso { border-color: var(--primario); box-shadow: 0 4px 16px rgba(22, 163, 74, .12); }
+.tarjeta--info ol { margin: 0; padding-left: 20px; }
+.tarjeta__nota { color: var(--texto-suave); }
+.tarjeta__acciones { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+
+.controles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.btn {
+  font: inherit;
+  font-weight: 600;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  color: var(--texto);
+}
+.btn--primario { background: var(--primario-oscuro); color: #ffffff; }
+.btn--secundario { background: var(--superficie); border-color: var(--borde); }
+.btn--peligro { background: var(--superficie); border-color: var(--peligro); color: var(--peligro); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
+
+[hidden] { display: none !important; }
