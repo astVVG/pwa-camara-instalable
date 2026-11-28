@@ -1,6 +1,6 @@
 /* Service Worker — estrategia Cache First (solo promesas con .then) */
 
-const NOMBRE_CACHE = 'pwa-camara-v1';
+const NOMBRE_CACHE = 'pwa-camara-v2';
 
 const ARCHIVOS_PRECACHE = [
   './index.html',

@@ -102,6 +102,7 @@ function actualizarMensajeEstado(texto) {
 
 function actualizarControles() {
   const activa = streamActual !== null;
+  btnPreparar.disabled = activa;
   btnAlternar.disabled = !activa;
   btnApagar.disabled = !activa;
 }
@@ -118,6 +119,8 @@ function detenerCamaraActiva() {
 
 function iniciarCamara(modo) {
   detenerCamaraActiva();
+  btnAlternar.disabled = true;
+  btnApagar.disabled = true;
 
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     actualizarMensajeEstado('Este navegador no soporta acceso a cámara (se requiere HTTPS).');
