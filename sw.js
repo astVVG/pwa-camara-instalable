@@ -1,7 +1,12 @@
-/* Service Worker — estrategia Cache First (solo promesas con .then) */
+/**
+ * Service Worker con estrategia Cache First: guarda los archivos
+ * de la app para que cargue rápido y funcione sin conexión.
+ */
 
+/** Nombre de la caché. Al publicar cambios hay que subir la versión para que los usuarios los reciban. */
 const NOMBRE_CACHE = 'pwa-camara-v2';
 
+/** Archivos que se guardan al instalar el Service Worker. */
 const ARCHIVOS_PRECACHE = [
   './index.html',
   './styles.css',
@@ -11,6 +16,10 @@ const ARCHIVOS_PRECACHE = [
   './icons/icon-512.png'
 ];
 
+/**
+ * Instalación: guarda los archivos de la app y activa este
+ * Service Worker sin esperar a que se cierren las pestañas abiertas.
+ */
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(NOMBRE_CACHE)
@@ -19,6 +28,10 @@ self.addEventListener('install', (event) => {
   );
 });
 
+/**
+ * Activación: borra las cachés de versiones anteriores y empieza
+ * a controlar las páginas que ya estaban abiertas.
+ */
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
@@ -31,6 +44,12 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/**
+ * Responde cada petición primero desde la caché (Cache First):
+ * 1. Si el archivo está guardado, lo devuelve.
+ * 2. Si no, lo descarga y guarda una copia si es válida y de este sitio.
+ * 3. Sin conexión ni copia guardada, al abrir una página devuelve index.html.
+ */
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') {
     return;
@@ -39,12 +58,11 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request).then((respuestaCacheada) => {
       if (respuestaCacheada) {
-        return respuestaCacheada; // Cache First
+        return respuestaCacheada;
       }
 
       return fetch(event.request)
         .then((respuestaRed) => {
-          // Guardamos solo respuestas válidas del mismo origen
           if (respuestaRed && respuestaRed.status === 200 && respuestaRed.type === 'basic') {
             const copia = respuestaRed.clone();
             caches.open(NOMBRE_CACHE).then((cache) => cache.put(event.request, copia));
@@ -52,7 +70,6 @@ self.addEventListener('fetch', (event) => {
           return respuestaRed;
         })
         .catch(() => {
-          // Sin red y sin caché: al abrir una página, devolvemos el index
           if (event.request.mode === 'navigate') {
             return caches.match('./index.html');
           }
