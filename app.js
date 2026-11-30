@@ -69,15 +69,12 @@ window.addEventListener('appinstalled', () => {
 });
 
 /**
- * Comprueba si el dispositivo es un iPhone, iPad o iPod.
- * Los iPad modernos se presentan como Mac, por eso también
- * se revisa si la pantalla es táctil.
+ * Comprueba si el navegador es WebKit en iOS mediante una capacidad propia
+ * de iOS, sin leer la cadena userAgent. Los navegadores de iOS exponen
+ * navigator.standalone y ninguno dispara beforeinstallprompt.
  */
 function detectarIOS() {
-  const ua = window.navigator.userAgent;
-  const esIPhoneOIPad = /iPad|iPhone|iPod/.test(ua);
-  const esIPadModerno = ua.includes('Macintosh') && navigator.maxTouchPoints > 1;
-  return esIPhoneOIPad || esIPadModerno;
+  return 'standalone' in window.navigator;
 }
 
 /**
@@ -86,8 +83,7 @@ function detectarIOS() {
  * segunda en el resto de navegadores.
  */
 function detectarInstalada() {
-  return window.navigator.standalone === true ||
-    window.matchMedia('(display-mode: standalone)').matches;
+  return window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
 }
 
 const esIOS = detectarIOS();
@@ -97,9 +93,8 @@ const estaInstalada = detectarInstalada();
 if (esIOS && !estaInstalada) {
   instruccionesIOS.hidden = false;
 }
-
+/** 1. Referencias al DOM */
 /* Control de la cámara */
-
 const visorVideo = document.getElementById('visor-camara');
 const mensajeEstado = document.getElementById('mensaje-estado');
 const avisoPermiso = document.getElementById('aviso-permiso');
@@ -110,21 +105,21 @@ const btnCancelar = document.getElementById('btn-cancelar-permiso');
 const btnAlternar = document.getElementById('btn-alternar-camara');
 const btnApagar = document.getElementById('btn-apagar-camara');
 
+/** 2. Variables de estado */
 /** Imagen de la cámara que está encendida; queda vacía cuando se apaga. */
 let streamActual = null;
 /** Cámara que se usará: 'environment' es la trasera y 'user' la frontal. */
 let modoCamaraActual = 'environment';
-
 /** Devuelve el nombre de la cámara para mostrarlo en pantalla. */
+
+/** 3. Funciones auxiliares */
 function nombreLente(modo) {
   return modo === 'environment' ? 'Trasera' : 'Frontal';
 }
-
 /** Muestra un mensaje en la franja inferior del visor de la cámara. */
 function actualizarMensajeEstado(texto) {
   mensajeEstado.textContent = texto;
 }
-
 /**
  * Activa o desactiva los botones según si la cámara está encendida:
  * encendida permite cambiarla o apagarla; apagada, solo solicitar acceso.
@@ -150,6 +145,7 @@ function detenerCamaraActiva() {
   }
 }
 
+/** 4. Función principal de encendido */
 /**
  * Enciende la cámara elegida y muestra su imagen en el visor.
  * 1. Apaga la cámara anterior y bloquea los botones mientras espera.
